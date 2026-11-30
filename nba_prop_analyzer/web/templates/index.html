@@ -252,6 +252,19 @@
       <div class="game-log-summary" id="gameLogSummary"></div>
     </div>
 
+    <!-- Similar players vs the opponent: real box scores only -->
+    <div class="section-card" id="similarSection" style="display:none">
+      <h3 id="similarTitle">Similar players against this opponent</h3>
+      <p class="empty-hint" id="similarIntro"></p>
+      <div class="stat-row" id="similarSummary"></div>
+      <div class="similar-wrap">
+        <table class="similar-table">
+          <thead><tr><th>Date</th><th>Player</th><th class="num">Their avg</th><th class="num">Result</th><th class="num">Diff</th></tr></thead>
+          <tbody id="similarRows"></tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- Shot Zone Exploitation Court -->
     <div class="section-card" id="courtSection" style="display:none">
       <h3>Shot Zone Exploitation</h3>
@@ -1068,6 +1081,40 @@ function renderResults(d) {
     `;
   } else {
     glSection.style.display = 'none';
+  }
+
+  // Similar players against this opponent
+  const simSection = document.getElementById('similarSection');
+  if (d.similar) {
+    const sm = d.similar;
+    simSection.style.display = 'block';
+    document.getElementById('similarTitle').textContent = `Similar players against ${d.opponent}`;
+    document.getElementById('similarIntro').textContent =
+      `${sm.group.charAt(0).toUpperCase() + sm.group.slice(1)} averaging within 25% of ${d.player_name}'s ${sm.own_avg} ${unit}, ` +
+      `in their games against ${d.opponent} this season, each compared with the average they brought into that game. ` +
+      `${sm.games} game${sm.games === 1 ? '' : 's'} by ${sm.players} player${sm.players === 1 ? '' : 's'}.`;
+    const sign = (v) => (v > 0 ? '+' : '') + v;
+    const tone = (v) => (v > 0 ? 'var(--green)' : v < 0 ? 'var(--red)' : 'var(--text)');
+    document.getElementById('similarSummary').innerHTML = `
+      <div class="stat-box"><div class="label">Average difference</div><div class="value" style="color:${tone(sm.avg_diff)}">${sign(sm.avg_diff)} ${unit}</div></div>
+      <div class="stat-box"><div class="label">As a percentage</div><div class="value" style="color:${tone(sm.avg_diff_pct)}">${sign(sm.avg_diff_pct)}%</div></div>
+      <div class="stat-box"><div class="label">Beat their average</div><div class="value">${sm.beat} of ${sm.games}</div></div>`;
+    const tbody = document.getElementById('similarRows');
+    tbody.innerHTML = '';
+    sm.rows.forEach((r) => {
+      const tr = document.createElement('tr');
+      [r.date_label, `${r.player} <span class="similar-team">${r.team}</span>`, r.avg_before, r.result,
+       `<span style="color:${tone(r.diff)}">${sign(r.diff_pct)}%</span>`].forEach((v, i) => {
+        const td = document.createElement('td');
+        if (i >= 2) td.className = 'num';
+        if (i === 1) { td.textContent = r.player; const t = document.createElement('span'); t.className = 'similar-team'; t.textContent = ' ' + r.team; td.appendChild(t); }
+        else td.innerHTML = String(v);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  } else {
+    simSection.style.display = 'none';
   }
 
   // Variance

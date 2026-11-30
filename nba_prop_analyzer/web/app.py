@@ -19,6 +19,7 @@ from flask import Flask, Response, abort, render_template, request, jsonify, red
 from nba_prop_analyzer.analysis.prop_analyzer import PropAnalyzer
 from nba_prop_analyzer.analysis.headline import select_headline_factor, summarize_signal_agreement
 from nba_prop_analyzer.analysis import edge_picks
+from nba_prop_analyzer.analysis.similar_players import similar_vs_opponent
 from nba_prop_analyzer.cache import cache
 from nba_prop_analyzer.config import PROP_TYPES, COMBO_PROP_TYPES, LEGAL_VERSION, MIN_AGE
 from nba_prop_analyzer.data.team_mapping import (
@@ -1055,6 +1056,15 @@ def analyze():
             "avg": round(bd["vs_opponent"]["avg"], 1),
             "games": bd["vs_opponent"]["games"],
         }
+
+    try:
+        subject = find_player(pred.player_name, analyzer.players)
+        similar = similar_vs_opponent(subject, opponent, prop_type, analyzer.players,
+                                      snapshot_store.load_all_game_logs(), normalize_team) if subject else None
+    except Exception:
+        similar = None
+    if similar:
+        result["similar"] = similar
 
     if "real_std_dev" in bd:
         result["variance"] = {

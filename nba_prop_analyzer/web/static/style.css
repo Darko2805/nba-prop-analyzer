@@ -1995,3 +1995,21 @@ html { scroll-behavior: auto; }
   .conviction-banner { flex-wrap: wrap; row-gap: 0.2rem; }
   .conviction-detail { margin-left: 0; flex-basis: 100%; }
 }
+
+/* Similar players against the opponent */
+#similarSection .stat-row { margin: 0.25rem 0 1rem; }
+#similarSection .stat-box .value { font-size: 1.15rem; }
+.similar-wrap { overflow-x: auto; }
+.similar-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.similar-table th { text-align: left; font-size: 0.74rem; font-weight: 600; color: var(--text-muted); padding: 0 0.5rem 0.5rem; border-bottom: 1px solid var(--card-border); white-space: nowrap; }
+.similar-table td { padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--card-border); }
+.similar-table tr:last-child td { border-bottom: none; }
+.similar-table .num { text-align: right; font-family: var(--font-mono); }
+.similar-team { color: var(--text-muted); font-size: 0.75rem; }
+@media (max-width: 640px) {
+  #similarSection .stat-box .value { font-size: 1rem; }
+  .similar-table { font-size: 0.8rem; }
+  .similar-team { display: block; }
+  .similar-table th:nth-child(3) { white-space: normal; }
+  .similar-table th, .similar-table td { padding-left: 0.35rem; padding-right: 0.35rem; }
+}
