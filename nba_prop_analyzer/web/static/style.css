@@ -2013,3 +2013,25 @@ html { scroll-behavior: auto; }
   .similar-table th:nth-child(3) { white-space: normal; }
   .similar-table th, .similar-table td { padding-left: 0.35rem; padding-right: 0.35rem; }
 }
+
+/* Play types against the defense */
+.pt-list { display: flex; flex-direction: column; gap: 0.9rem; }
+.pt-row { padding-bottom: 0.9rem; border-bottom: 1px solid var(--card-border); }
+.pt-row:last-child { border-bottom: none; padding-bottom: 0; }
+.pt-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; }
+.pt-label { font-weight: 600; }
+.pt-share { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent); white-space: nowrap; }
+.pt-bar { height: 6px; background: var(--bg); border-radius: 3px; margin: 0.4rem 0; overflow: hidden; }
+.pt-bar-fill { height: 100%; background: var(--accent); border-radius: 3px; }
+.pt-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-size: 0.8rem; color: var(--text-muted); }
+.pt-eff.up { color: var(--green); }
+.pt-eff.down { color: var(--red); }
+.pt-defense { margin-top: 0.45rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem; }
+.pt-def { font-size: 0.8rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 5px; }
+.pt-def--good { background: var(--green-bg); color: var(--green); }
+.pt-def--bad { background: var(--red-bg); color: var(--red); }
+.pt-def--mid { background: var(--yellow-bg); color: var(--yellow); }
+.pt-def--none { color: var(--text-muted); font-weight: 400; padding-left: 0; }
+.pt-def-sub { font-size: 0.75rem; color: var(--text-muted); }
+.pt-how { margin: 1rem 0 0; }
+#playTypeSection > .empty-hint { margin-bottom: 1rem; }

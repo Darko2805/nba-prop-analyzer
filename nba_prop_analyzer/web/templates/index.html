@@ -252,6 +252,17 @@
       <div class="game-log-summary" id="gameLogSummary"></div>
     </div>
 
+    <!-- Play types: how he scores against how the opponent defends it -->
+    <div class="section-card" id="playTypeSection" style="display:none">
+      <h3 id="playTypeTitle">How he scores against this defense</h3>
+      <p class="empty-hint" id="playTypeIntro"></p>
+      <div class="pt-list" id="playTypeRows"></div>
+      <details class="how-line pt-how">
+        <summary>Where these numbers come from</summary>
+        <p>His side is Synergy play-type tracking via databallr: the share of his shot attempts (free throws included) in each kind of play, and how efficiently he scores on them. Defense is not published by play type, so each one is matched with the opponent's closest number: unassisted points allowed for creation, assisted three-point points for spot-ups, assisted two-point points for finishing. Rank 1 allows the most in the league. Transition has no team number, so it shows his side only.</p>
+      </details>
+    </div>
+
     <!-- Similar players vs the opponent: real box scores only -->
     <div class="section-card" id="similarSection" style="display:none">
       <h3 id="similarTitle">Similar players against this opponent</h3>
@@ -1081,6 +1092,46 @@ function renderResults(d) {
     `;
   } else {
     glSection.style.display = 'none';
+  }
+
+  // Play types against the opponent's defense
+  const ptSection = document.getElementById('playTypeSection');
+  if (d.play_types) {
+    ptSection.style.display = 'block';
+    document.getElementById('playTypeTitle').textContent = `How ${d.player_name.split(' ').slice(-1)[0]} scores against ${d.opponent}`;
+    document.getElementById('playTypeIntro').textContent =
+      `Where his shots come from this season, and how ${d.opponent} holds up against each kind of play.`;
+    const ord = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+    const list = document.getElementById('playTypeRows');
+    list.innerHTML = '';
+    d.play_types.forEach((r) => {
+      const row = document.createElement('div');
+      row.className = 'pt-row';
+      let defHtml = '<span class="pt-def pt-def--none">No team number for this play type</span>';
+      if (r.rank) {
+        const third = r.rank <= Math.ceil(r.of / 3) ? 'good' : r.rank > r.of - Math.ceil(r.of / 3) ? 'bad' : 'mid';
+        const words = r.rank === 1 ? 'the most' : r.rank === r.of ? 'the fewest' : `the ${ord(r.rank)} most`;
+        defHtml = `<span class="pt-def pt-def--${third}">${d.opponent} allows ${words}</span>` +
+                  `<span class="pt-def-sub">${r.per_game} ${r.measure} a game</span>`;
+      }
+      const eff = r.rts >= 0 ? `+${r.rts}` : `${r.rts}`;
+      row.innerHTML = `
+        <div class="pt-head">
+          <span class="pt-label"></span>
+          <span class="pt-share">${r.share}% of his shots</span>
+        </div>
+        <div class="pt-bar"><div class="pt-bar-fill" style="width:${Math.min(100, r.share)}%"></div></div>
+        <div class="pt-meta">
+          <span class="pt-what"></span>
+          <span class="pt-eff ${r.rts >= 0 ? 'up' : 'down'}">${r.ts}% true shooting (${eff} vs league)</span>
+        </div>
+        <div class="pt-defense">${defHtml}</div>`;
+      row.querySelector('.pt-label').textContent = r.label;
+      row.querySelector('.pt-what').textContent = r.what;
+      list.appendChild(row);
+    });
+  } else {
+    ptSection.style.display = 'none';
   }
 
   // Similar players against this opponent

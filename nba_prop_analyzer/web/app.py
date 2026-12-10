@@ -20,6 +20,7 @@ from nba_prop_analyzer.analysis.prop_analyzer import PropAnalyzer
 from nba_prop_analyzer.analysis.headline import select_headline_factor, summarize_signal_agreement
 from nba_prop_analyzer.analysis import edge_picks
 from nba_prop_analyzer.analysis.similar_players import similar_vs_opponent
+from nba_prop_analyzer.analysis.play_type_matchup import defense_table, play_type_matchup, match_key
 from nba_prop_analyzer.cache import cache
 from nba_prop_analyzer.config import PROP_TYPES, COMBO_PROP_TYPES, LEGAL_VERSION, MIN_AGE
 from nba_prop_analyzer.data.team_mapping import (
@@ -772,6 +773,23 @@ def api_news():
         return jsonify({"items": [], "error": str(e)}), 502
 
 
+def _play_type_profiles() -> dict:
+    """The snapshot's play-type profiles keyed by a diacritic-free name, cached for the hour."""
+    cached = cache.get("play_type_profiles")
+    if cached is None:
+        cached = {match_key(n): p for n, p in snapshot_store.load_play_types().items()}
+        cache.set("play_type_profiles", cached, ttl_seconds=3600)
+    return cached
+
+
+def _play_type_defense() -> dict:
+    cached = cache.get("play_type_defense")
+    if cached is None:
+        cached = defense_table(snapshot_store.load_team_stats(), normalize_team)
+        cache.set("play_type_defense", cached, ttl_seconds=3600)
+    return cached
+
+
 def _players_out() -> list:
     """Names ESPN's injury report lists as Out right now. Day-to-day and questionable players are
     left alone: only a confirmed absence moves a teammate's projection."""
@@ -1065,6 +1083,14 @@ def analyze():
         similar = None
     if similar:
         result["similar"] = similar
+
+    try:
+        profile = _play_type_profiles().get(match_key(pred.player_name))
+        rows = play_type_matchup(profile, opponent, _play_type_defense(), normalize_team)
+    except Exception:
+        rows = None
+    if rows:
+        result["play_types"] = rows
 
     if "real_std_dev" in bd:
         result["variance"] = {

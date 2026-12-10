@@ -38,6 +38,7 @@ from nba_prop_analyzer.data.bbref_league_stats import (
 from nba_prop_analyzer.data.bbref_scraper import fetch_game_logs, fetch_shot_zone_profile
 from nba_prop_analyzer.data import snapshot_store
 from nba_prop_analyzer.data.databallr_client import fetch_team_stats_raw, NoSeasonData
+from nba_prop_analyzer.data.play_types import fetch_play_types
 
 MIN_GAMES = 1
 MIN_MPG = 12.0
@@ -80,6 +81,17 @@ def refresh_fast() -> list:
         print("  databallr has no data for the new season yet")
     except Exception as e:
         print(f"  Team stats fetch failed ({e}), keeping the previous snapshot")
+
+    print("Fetching play types (databallr / Synergy)...")
+    try:
+        play_types = fetch_play_types()
+        if _looks_truncated(len(play_types), len(snapshot_store.load_play_types())):
+            print(f"  only {len(play_types)} players returned, keeping the previous play-type snapshot")
+        elif play_types:
+            snapshot_store.save_play_types(play_types)
+            print(f"  {len(play_types)} players")
+    except Exception as e:
+        print(f"  Play types fetch failed ({e}), keeping the previous snapshot")
 
     snapshot_store.save_meta({
         **snapshot_store.load_meta(),

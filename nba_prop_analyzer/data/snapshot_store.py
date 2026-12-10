@@ -59,6 +59,15 @@ def load_players(prev: bool = False) -> list[PlayerStats]:
     return [PlayerStats(**p) for p in _load_json(_name("players.json", prev), [])]
 
 
+def save_play_types(data: dict) -> None:
+    _save_json("play_types.json", data)
+
+
+def load_play_types() -> dict:
+    """{player name: play-type profile} (see data/play_types.py); {} before the first fetch."""
+    return _load_json("play_types.json", {})
+
+
 def save_team_stats(raw: dict, prev: bool = False) -> None:
     _save_json(_name("team_stats.json", prev), raw)
 
